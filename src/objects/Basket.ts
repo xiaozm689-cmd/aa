@@ -63,11 +63,11 @@ export default class Basket extends Phaser.GameObjects.Container {
             .sprite(this.x, this.y, 'basket', 0)
             .setScale(0.4)
             .setOrigin(0.5, 1.5)
-            .setTint(0xef7837)
+            .setTint(0x292824)
             .setDepth(-3)
         this.basketBottomSprite = scene.add.sprite(0, 0, 'basket', 1).setScale(0.4).setTint(0x292824)
         this.basketEffectSprite = scene.add.sprite(0, 0, 'e3').setScale(0.4).setAlpha(0)
-        this.netSprite = scene.add.sprite(0, 0, 'net').setScale(0.4).setOrigin(0.5, 0).setTint(0xd8d2c8)
+        this.netSprite = scene.add.sprite(0, 0, 'net').setScale(0.4).setOrigin(0.5, 0).setTint(0xb9b4aa)
 
         this.centerCirc = scene.physics.add
             .sprite(0, 15, '')
@@ -322,39 +322,12 @@ export default class Basket extends Phaser.GameObjects.Container {
             ease: 'Quad.out',
         })
 
-        // Let the net stretch as the ball passes through, then recoil and settle.
         this.scene.add.tween({
             targets: this.netSprite,
-            scaleY: { value: 0.62, duration: 115 },
+            scaleY: { value: 0.5, duration: 100 },
             yoyo: true,
-            ease: 'Sine.out',
+            ease: 'Quad.out',
         })
-
-        // A tiny side-to-side sway makes the net feel soft rather than rigid.
-        this.scene.add.tween({
-            targets: this.netSprite,
-            rotation: 0.025,
-            duration: 105,
-            yoyo: true,
-            ease: 'Sine.out',
-        })
-    }
-
-    public restoreBall(): void {
-        this.hasBall = true
-        this.isAvaliable = true
-        this.shootVelocity.set(0, 0)
-
-        this.ball
-            .setPosition(this.x, this.y)
-            .setVelocity(0, 0)
-            .setRotation(0)
-            .setGravityY(0)
-            .setBounce(0)
-
-        this.rotation = 0
-        this.netSprite.setScale(0.4).setRotation(0)
-        this.otherCirc[0].y = 50
     }
 
     public changeBasketTexture(frame: number): void {

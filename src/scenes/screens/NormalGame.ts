@@ -31,7 +31,6 @@ export default class NormalGame extends Phaser.GameObjects.Container {
     private targetBasket: Basket
 
     private deadZone: Phaser.GameObjects.Rectangle
-    private isRespawning = false
 
     private miniWall: MiniWall
     private bouncer: Bouncer
@@ -66,25 +65,24 @@ export default class NormalGame extends Phaser.GameObjects.Container {
         )
         this.scene.physics.add.existing(this.deadZone)
         this.scene.physics.add.overlap(this.deadZone, this.ball, () => {
-            if (GameManager.getCurrentState() !== GameState.PLAYING || this.isRespawning) return
-
-            // A missed shot is a retry, not game over: return the ball to the
-            // basket it was launched from and let the player shoot again.
-            const launchBasket = this.baskets.find((basket) => basket.hadBall)
-            if (!launchBasket) return
-
-            this.isRespawning = true
-            DotLineManager.clearNormalLine()
-            DotLineManager.clearTrajectoryLine()
-            ProgressManager.setCombo(0)
-            ProgressManager.setBounce(0)
-            launchBasket.restoreBall()
-            this.deadZone.y = launchBasket.y + 450
-            this.camera.startFollow(this.ball, false, 0, 0.01, 0, this.scene.scale.height * 0.25)
-
-            this.scene.time.delayedCall(180, () => {
-                this.isRespawning = false
-            })
+            if (GameManager.getCurrentState() === GameState.PLAYING) {
+                SoundManager.playGameOverSound()
+                if (ScoreManager.getScore() === 0) {
+                    this.ball
+                        .setPosition(this.ballSpawnPos.x, this.ballSpawnPos.y - 200)
+                        .setVelocity(0)
+                        .setRotation(0)
+                    this.scene.add.tween({
+                        targets: this.baskets[0],
+                        rotation: 0,
+                        duration: 300,
+                        ease: 'Back.out',
+                    })
+                } else {
+                    GameManager.updateGameState(GameState.GAME_OVER, this.scene)
+                    this.camera.stopFollow()
+                }
+            }
         })
     }
 
