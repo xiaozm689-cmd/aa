@@ -22,8 +22,6 @@ export default class GameScene extends Phaser.Scene {
     private draggingZone: Phaser.GameObjects.Rectangle
     private walls: Phaser.GameObjects.Rectangle[] = []
     private wallHitAt: number[] = [0, 0]
-    private wallChangeCount = 0
-    private wallChangeText: Phaser.GameObjects.Text
 
     private gameScreen: NormalGame
     private challenge: ChallengeGame
@@ -44,7 +42,6 @@ export default class GameScene extends Phaser.Scene {
 
     create() {
         this.createBackground()
-        this.createArcadeHud()
         this.createBall()
 
         if (GameManager.getCurrentState() === GameState.READY) {
@@ -67,81 +64,6 @@ export default class GameScene extends Phaser.Scene {
             .setOrigin(0)
             .setScrollFactor(0)
             .setDepth(-10000)
-    }
-
-    private createArcadeHud(): void {
-        const scoreLabel = this.add
-            .text(CANVAS_WIDTH / 2, 24, 'SCORE', {
-                fontFamily: 'Arial, sans-serif',
-                fontSize: '11px',
-                fontStyle: 'bold',
-                color: '#99958c',
-                letterSpacing: 3,
-            })
-            .setOrigin(0.5, 0)
-            .setScrollFactor(0)
-            .setDepth(20000)
-
-        const scoreText = this.add
-            .text(CANVAS_WIDTH / 2, 40, '0', {
-                fontFamily: 'Arial, sans-serif',
-                fontSize: '34px',
-                fontStyle: 'bold',
-                color: '#262522',
-            })
-            .setOrigin(0.5, 0)
-            .setScrollFactor(0)
-            .setDepth(20000)
-
-        const comboText = this.add
-            .text(CANVAS_WIDTH / 2, 82, 'STREAK  0×', {
-                fontFamily: 'Arial, sans-serif',
-                fontSize: '12px',
-                fontStyle: 'bold',
-                color: '#f07836',
-                letterSpacing: 1,
-            })
-            .setOrigin(0.5, 0)
-            .setScrollFactor(0)
-            .setDepth(20000)
-
-        this.wallChangeText = this.add
-            .text(CANVAS_WIDTH / 2, 108, '改变 +0', {
-                fontFamily: 'Arial, sans-serif',
-                fontSize: '13px',
-                fontStyle: 'bold',
-                color: '#b5afa4',
-                letterSpacing: 1,
-            })
-            .setOrigin(0.5, 0)
-            .setScrollFactor(0)
-            .setDepth(20000)
-
-        const updateScore = (score: number) => {
-            scoreText.setText(score.toString())
-            this.tweens.add({
-                targets: scoreText,
-                scale: 1.12,
-                duration: 90,
-                yoyo: true,
-                ease: 'Quad.out',
-            })
-        }
-        const updateCombo = (combo: number) => {
-            comboText.setText(combo > 1 ? 'STREAK  ' + (combo - 1) + '×' : 'STREAK  0×')
-            comboText.setScale(combo >= 4 ? 1.16 : 1)
-            comboText.setColor(combo >= 4 ? '#e85f2a' : '#f07836')
-        }
-
-        ScoreManager.emitter.on('score-updated', updateScore)
-        ProgressManager.emitter.on('combo-changed', updateCombo)
-        this.events.once('shutdown', () => {
-            ScoreManager.emitter.off('score-updated', updateScore)
-            ProgressManager.emitter.off('combo-changed', updateCombo)
-        })
-
-        updateScore(ScoreManager.getScore())
-        updateCombo(ProgressManager.getCombo())
     }
 
     private initializeVariables() {
@@ -212,18 +134,6 @@ export default class GameScene extends Phaser.Scene {
 
                 this.createWallShatterEffect(index, impactX, impactY, velocity, color)
 
-                this.wallChangeCount += 1
-                this.wallChangeText
-                    .setText('改变 +' + this.wallChangeCount)
-                    .setColor('#f07836')
-                    .setScale(1.18)
-                this.tweens.add({
-                    targets: this.wallChangeText,
-                    scale: 1,
-                    duration: 180,
-                    ease: 'Back.out',
-                })
-
                 if (this.ball.body) {
                     this.ball.setVelocity(
                         this.ball.body.velocity.x * 1.06,
@@ -259,33 +169,55 @@ export default class GameScene extends Phaser.Scene {
             ease: 'Quad.out',
         })
 
-        // Soft, translucent air-pressure arcs expand from the wall into the playfield.
-        // The open side of each arc faces inward, keeping the impact airy rather than explosive.
-        for (let i = 0; i < 4; i++) {
-            const radiusX = 24 + i * 8
-            const radiusY = 42 + i * 13
+        // Stronger grey air-pressure waves: broad, layered and clearly visible,
+        // while staying neutral (no yellow/orange impact flash).
+        for (let i = 0; i < 5; i++) {
+            const radiusX = 30 + i * 10
+            const radiusY = 48 + i * 15
             const arc = this.add.graphics().setPosition(x + inward * 2, y).setDepth(11)
-            arc.lineStyle(i === 0 ? 2.5 : 2, i === 0 ? 0xffffff : 0xd8cfc0, 0.48 - i * 0.07)
+            arc.lineStyle(i < 2 ? 4 : 3, i < 2 ? 0x92989b : 0xb0b5b7, 0.72 - i * 0.08)
             const points: Phaser.Geom.Point[] = []
-            for (let step = 0; step <= 20; step++) {
-                const angle = -Math.PI / 2 + (Math.PI * step) / 20
+            for (let step = 0; step <= 24; step++) {
+                const angle = -Math.PI / 2 + (Math.PI * step) / 24
                 points.push(new Phaser.Geom.Point(
                     inward * radiusX * Math.cos(angle),
                     radiusY * Math.sin(angle)
                 ))
             }
             arc.strokePoints(points, false, false)
-            arc.setScale(0.32, 0.78)
+            arc.setScale(0.24, 0.72)
             this.tweens.add({
                 targets: arc,
-                x: x + inward * (10 + i * 5),
-                scaleX: 1.65 + i * 0.08,
-                scaleY: 1.08,
+                x: x + inward * (18 + i * 7),
+                scaleX: 1.9 + i * 0.1,
+                scaleY: 1.2,
                 alpha: 0,
-                duration: 330 + i * 45,
-                delay: i * 42,
+                duration: 420 + i * 45,
+                delay: i * 32,
                 ease: 'Cubic.out',
                 onComplete: () => arc.destroy(),
+            })
+        }
+
+        // Fine grey wind streaks sweep inward with the pressure wave.
+        for (let i = 0; i < 9; i++) {
+            const offsetY = (i - 4) * 10
+            const length = Phaser.Math.Clamp(speed * 0.085, 52, 92) *
+                Phaser.Math.FloatBetween(0.8, 1.15)
+            const streak = this.add.graphics().setDepth(10)
+            streak.lineStyle(i % 3 === 0 ? 3 : 2, 0x9da3a5, i % 3 === 0 ? 0.62 : 0.42)
+            streak.beginPath()
+            streak.moveTo(x + inward * 3, y + offsetY)
+            streak.lineTo(x + inward * length * 0.5, y + offsetY * 0.78 - 5)
+            streak.lineTo(x + inward * length, y + offsetY * 0.48)
+            streak.strokePath()
+            this.tweens.add({
+                targets: streak,
+                x: inward * Phaser.Math.Between(20, 36),
+                alpha: 0,
+                duration: Phaser.Math.Between(250, 360),
+                ease: 'Quad.out',
+                onComplete: () => streak.destroy(),
             })
         }
 
@@ -294,12 +226,12 @@ export default class GameScene extends Phaser.Scene {
         const trail = this.add.graphics().setDepth(6)
         const tailX = this.ball.x - direction.x * trailLength
         const tailY = this.ball.y - direction.y * trailLength
-        trail.lineStyle(10, color, 0.16)
+        trail.lineStyle(10, 0x9da3a5, 0.22)
         trail.beginPath()
         trail.moveTo(tailX, tailY)
         trail.lineTo(this.ball.x, this.ball.y)
         trail.strokePath()
-        trail.lineStyle(3, 0xf07836, 0.32)
+        trail.lineStyle(3, 0x777f82, 0.42)
         trail.beginPath()
         trail.moveTo(tailX, tailY)
         trail.lineTo(this.ball.x, this.ball.y)
