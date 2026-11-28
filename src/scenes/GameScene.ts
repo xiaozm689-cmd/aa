@@ -259,64 +259,35 @@ export default class GameScene extends Phaser.Scene {
             ease: 'Quad.out',
         })
 
-        // Translucent expanding half-rings: the visible half reads as air pressure
-        // rippling away from the invisible wall and into the playfield.
-        for (let i = 0; i < 3; i++) {
-            const ripple = this.add
-                .ellipse(x + inward * 2, y, 12, 74 + i * 15)
-                .setStrokeStyle(i === 0 ? 3 : 2, i === 0 ? 0xf07836 : color, 0.58 - i * 0.12)
-                .setFillStyle(0xffffff, 0)
-                .setDepth(11)
-                .setScale(0.2, 0.82 + i * 0.12)
-
+        // Soft, translucent air-pressure arcs expand from the wall into the playfield.
+        // The open side of each arc faces inward, keeping the impact airy rather than explosive.
+        for (let i = 0; i < 4; i++) {
+            const radiusX = 24 + i * 8
+            const radiusY = 42 + i * 13
+            const arc = this.add.graphics().setPosition(x + inward * 2, y).setDepth(11)
+            arc.lineStyle(i === 0 ? 2.5 : 2, i === 0 ? 0xffffff : 0xd8cfc0, 0.48 - i * 0.07)
+            const points: Phaser.Geom.Point[] = []
+            for (let step = 0; step <= 20; step++) {
+                const angle = -Math.PI / 2 + (Math.PI * step) / 20
+                points.push(new Phaser.Geom.Point(
+                    inward * radiusX * Math.cos(angle),
+                    radiusY * Math.sin(angle)
+                ))
+            }
+            arc.strokePoints(points, false, false)
+            arc.setScale(0.32, 0.78)
             this.tweens.add({
-                targets: ripple,
-                x: x + inward * (34 + i * 13),
-                scaleX: 7.5 + i * 1.4,
-                scaleY: 1.18 + i * 0.12,
+                targets: arc,
+                x: x + inward * (10 + i * 5),
+                scaleX: 1.65 + i * 0.08,
+                scaleY: 1.08,
                 alpha: 0,
-                duration: 300 + i * 55,
-                delay: i * 35,
+                duration: 330 + i * 45,
+                delay: i * 42,
                 ease: 'Cubic.out',
-                onComplete: () => ripple.destroy(),
+                onComplete: () => arc.destroy(),
             })
         }
-
-        // Fine air-stream lines bend and stretch inward from the impact point.
-        for (let i = 0; i < 7; i++) {
-            const offsetY = (i - 3) * 8
-            const length = Phaser.Math.Clamp(speed * 0.075, 42, 78) *
-                Phaser.Math.FloatBetween(0.72, 1.18)
-            const stream = this.add.graphics().setDepth(10)
-            stream.lineStyle(i % 3 === 0 ? 3 : 1.5, i % 3 === 0 ? 0xf07836 : color, 0.48)
-            stream.beginPath()
-            stream.moveTo(x + inward * 4, y + offsetY)
-            stream.lineTo(x + inward * length * 0.45, y + offsetY * 0.72 - 4)
-            stream.lineTo(x + inward * length, y + offsetY * 0.45)
-            stream.strokePath()
-
-            this.tweens.add({
-                targets: stream,
-                x: inward * Phaser.Math.Between(12, 28),
-                alpha: 0,
-                duration: Phaser.Math.Between(190, 280),
-                ease: 'Quad.out',
-                onComplete: () => stream.destroy(),
-            })
-        }
-
-        // A soft glow at the wall edge anchors the pressure wave visually.
-        const glow = this.add
-            .ellipse(x + inward * 3, y, 9, 66, 0xf07836, 0.2)
-            .setDepth(9)
-        this.tweens.add({
-            targets: glow,
-            scaleY: 1.5,
-            alpha: 0,
-            duration: 190,
-            ease: 'Quad.out',
-            onComplete: () => glow.destroy(),
-        })
 
         // Keep a short tail behind the ball to connect the impact to its motion.
         const trailLength = Phaser.Math.Clamp(speed * 0.045, 24, 46)
