@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { CANVAS_WIDTH } from '../constant/CanvasSize'
 import { CHALLENGES, CHALLENGES_CONFIG } from '../constant/Challenges'
 import GameManager from '../manager/GameManager'
 import { GameState } from '../GameState'
@@ -13,31 +14,25 @@ export default class BootScene extends Phaser.Scene {
     }
 
     preload() {
-        // Keep the loading screen visible, while allowing more assets to download in parallel.
-        this.load.maxParallelDownloads = 8
-        const centerX = this.scale.width / 2
-        const centerY = this.scale.height / 2
-        const title = this.add.text(centerX, centerY - 28, 'LOADING', {
-            fontFamily: 'Arial, sans-serif', fontSize: '16px', color: '#777d80',
-            letterSpacing: 3,
-        }).setOrigin(0.5).setDepth(10000)
-        const track = this.add.rectangle(centerX, centerY + 12, 180, 3, 0xdedbd5)
-            .setOrigin(0.5).setDepth(10000)
-        const fill = this.add.rectangle(centerX - 90, centerY + 12, 0, 3, 0x8f9699)
-            .setOrigin(0, 0.5).setDepth(10001)
-        const percent = this.add.text(centerX, centerY + 32, '0%', {
-            fontFamily: 'Arial, sans-serif', fontSize: '12px', color: '#92989a',
-        }).setOrigin(0.5).setDepth(10000)
+        const progress = this.add.graphics()
+
+        const progressText = this.add
+            .text(CANVAS_WIDTH * 0.5, this.scale.height * 0.45, '0%', {
+                fontFamily: 'AkzidenzGrotesk',
+                fontSize: '36px',
+                color: '#f2a63b',
+            })
+            .setOrigin()
 
         this.load.on('progress', (value: number) => {
-            fill.width = 180 * value
-            percent.setText(Math.round(value * 100) + '%')
+            progress.clear()
+            progress.fillStyle(0xf2a63b, 1)
+            progress.fillRect(0, this.scale.height * 0.5, CANVAS_WIDTH * value, 30)
+            progressText.setText(Math.round(value * 100).toString() + '%')
         })
+
         this.load.on('complete', () => {
-            title.destroy()
-            track.destroy()
-            fill.destroy()
-            percent.destroy()
+            progress.destroy()
             GameManager.updateGameState(GameState.READY, this)
             console.log('Loading complete')
         })
@@ -129,6 +124,7 @@ export default class BootScene extends Phaser.Scene {
         this.load.bitmapFont('triomphe', 'assets/fonts/triomphe.png', 'assets/fonts/triomphe.xml')
 
         this.loadAudio()
+        this.loadChallengeLevels()
     }
 
     private loadAudio(): void {

@@ -14,7 +14,7 @@ const CIRC_POSITION = [
     [-45, 25],
 ]
 
-const MAX_SHOOT_SPEED = 1700
+const MAX_SHOOT_SPEED = 1800
 
 export default class Basket extends Phaser.GameObjects.Container {
     private centerCirc: Phaser.Physics.Arcade.Sprite
@@ -63,11 +63,10 @@ export default class Basket extends Phaser.GameObjects.Container {
             .sprite(this.x, this.y, 'basket', 0)
             .setScale(0.4)
             .setOrigin(0.5, 1.5)
-            .setTint(0x292824)
             .setDepth(-3)
-        this.basketBottomSprite = scene.add.sprite(0, 0, 'basket', 1).setScale(0.4).setTint(0x292824)
+        this.basketBottomSprite = scene.add.sprite(0, 0, 'basket', 1).setScale(0.4)
         this.basketEffectSprite = scene.add.sprite(0, 0, 'e3').setScale(0.4).setAlpha(0)
-        this.netSprite = scene.add.sprite(0, 0, 'net').setScale(0.4).setOrigin(0.5, 0).setTint(0xb9b4aa)
+        this.netSprite = scene.add.sprite(0, 0, 'net').setScale(0.4).setOrigin(0.5, 0)
 
         this.centerCirc = scene.physics.add
             .sprite(0, 15, '')
@@ -241,8 +240,8 @@ export default class Basket extends Phaser.GameObjects.Container {
         this.dragPos = new Phaser.Math.Vector2(pointer.x, pointer.y)
 
         this.shootVelocity = new Phaser.Math.Vector2(
-            (this.dragStartPos.x - this.dragPos.x) * 6.5,
-            (this.dragStartPos.y - this.dragPos.y) * 6.5
+            (this.dragStartPos.x - this.dragPos.x) * 7,
+            (this.dragStartPos.y - this.dragPos.y) * 7
         )
 
         const shootSpeed = Math.min(this.shootVelocity.length(), MAX_SHOOT_SPEED)
@@ -280,21 +279,6 @@ export default class Basket extends Phaser.GameObjects.Container {
     }
 
     private animateBasketEffect(): void {
-        // Expanding orange ring briefly marks the exact moment the ball lands.
-        const hitRing = this.scene.add.graphics()
-        hitRing.lineStyle(3, 0xf07836, 0.8)
-        hitRing.strokeCircle(0, 0, 28)
-        hitRing.setPosition(this.x, this.y + 15).setDepth(100)
-
-        this.scene.tweens.add({
-            targets: hitRing,
-            scale: 1.85,
-            alpha: 0,
-            duration: 280,
-            ease: 'Quad.out',
-            onComplete: () => hitRing.destroy(),
-        })
-
         this.basketEffectSprite.setAlpha(1).setScale(0.2)
         this.scene.add.tween({
             targets: this,
@@ -322,21 +306,11 @@ export default class Basket extends Phaser.GameObjects.Container {
             ease: 'Quad.out',
         })
 
-        // Let the net stretch as the ball passes through, then recoil and settle.
         this.scene.add.tween({
             targets: this.netSprite,
-            scaleY: { value: 0.62, duration: 115 },
+            scaleY: { value: 0.5, duration: 100 },
             yoyo: true,
-            ease: 'Sine.out',
-        })
-
-        // A tiny side-to-side sway makes the net feel soft rather than rigid.
-        this.scene.add.tween({
-            targets: this.netSprite,
-            rotation: 0.025,
-            duration: 105,
-            yoyo: true,
-            ease: 'Sine.out',
+            ease: 'Quad.out',
         })
     }
 

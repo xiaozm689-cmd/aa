@@ -35,7 +35,7 @@ const config = {
         ],
     },
     roundPixels: true,
-    backgroundColor: '0xf4f1ea',
+    backgroundColor: '0xa87950',
     scene: [BootScene, GameScene, HUDScene],
 }
 

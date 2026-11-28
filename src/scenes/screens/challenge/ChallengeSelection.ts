@@ -90,19 +90,8 @@ export default class ChallengeSelection extends Phaser.GameObjects.Container {
                     pointerUpCallback: () => {
                         const level = PlayerDataManager.getChallengeLevel(challenge) + 1
                         if (level <= CHALLENGES_CONFIG[challenge].levels) {
-                            const key = challenge + '-' + level
-                            // Load challenge maps only when selected to keep first launch fast.
-                            const launchChallenge = () => {
-                                this.scene.registry.set('challenge', { name: challenge, level: level })
-                                GameManager.updateGameState(GameState.CHALLENGE_READY, this.scene)
-                            }
-                            if (this.scene.cache.tilemap.exists(key)) {
-                                launchChallenge()
-                            } else {
-                                this.scene.load.tilemapTiledJSON(key, 'assets/challenges/' + challenge + '/' + level + '.json')
-                                this.scene.load.once('complete', launchChallenge)
-                                this.scene.load.start()
-                            }
+                            this.scene.registry.set('challenge', { name: challenge, level: level })
+                            GameManager.updateGameState(GameState.CHALLENGE_READY, this.scene)
                         }
                     },
                 }),

@@ -142,38 +142,13 @@ export default class NormalGame extends Phaser.GameObjects.Container {
         ProgressManager.setCombo(ProgressManager.getCombo() + 1)
         ProgressManager.handlePopup()
 
-        const streakBonus = Math.min(Math.max(ProgressManager.getCombo() - 2, 0), 10) * 25
-        const bounceBonus = ProgressManager.getBounce() > 0 ? 50 : 0
-        const score = 100 + streakBonus + bounceBonus
+        const score =
+            Math.min(ProgressManager.getCombo(), 10) * (ProgressManager.getBounce() > 0 ? 2 : 1)
         SoundManager.playNoteSound(Math.min(ProgressManager.getCombo(), 10))
         ScoreManager.updateScore(ScoreManager.getScore() + score)
 
         PopUpManager.create({ text: `+${score}`, color: 0xd0532a })
         PopUpManager.playTweenQueue(basket.x, basket.y - 50)
-
-        // A short, readable hit callout makes every successful shot feel rewarding.
-        const hitLabel = this.scene.add
-            .text(basket.x, basket.y - 92, 'NICE!', {
-                fontFamily: 'Arial, sans-serif',
-                fontSize: '22px',
-                fontStyle: 'bold',
-                color: '#f07836',
-                stroke: '#fffaf2',
-                strokeThickness: 5,
-            })
-            .setOrigin(0.5)
-            .setDepth(15000)
-            .setScale(0.7)
-
-        this.scene.tweens.add({
-            targets: hitLabel,
-            y: basket.y - 132,
-            alpha: 0,
-            scale: 1.15,
-            duration: 520,
-            ease: 'Back.out',
-            onComplete: () => hitLabel.destroy(),
-        })
 
         ProgressManager.setBounce(0)
     }
