@@ -143,31 +143,51 @@ export default class GameScene extends Phaser.Scene {
     private createWallShatterEffect(wallIndex: number, x: number, y: number): void {
         const inward = wallIndex === 0 ? 1 : -1
 
-        // Two restrained grey airflow strokes sweep gently away from the wall.
+        // Two short grey air streams curl around the ball's upper and lower edge.
         for (let i = 0; i < 2; i++) {
-            const offsetY = i === 0 ? -5 : 5
-            const length = i === 0 ? 62 : 48
+            const direction = i === 0 ? -1 : 1
             const wind = this.add.graphics().setDepth(10)
-            wind.lineStyle(i === 0 ? 2.4 : 1.8, 0x9da4a6, i === 0 ? 0.48 : 0.32)
+            wind.lineStyle(2, 0x92999b, 0.42)
             wind.beginPath()
-            wind.moveTo(x, y + offsetY)
-            for (let step = 1; step <= 8; step++) {
-                const t = step / 8
-                const px = x + inward * length * t
-                const py = y + offsetY + Math.sin(t * Math.PI) * (i === 0 ? -5 : 5)
-                wind.lineTo(px, py)
-            }
+            wind.moveTo(x + inward * 2, y + direction * 1)
+            wind.lineTo(x + inward * 7, y + direction * 5)
+            wind.lineTo(x + inward * 13, y + direction * 12)
+            wind.lineTo(x + inward * 17, y + direction * 19)
             wind.strokePath()
+
             this.tweens.add({
                 targets: wind,
-                x: inward * 10,
                 alpha: 0,
-                duration: 240,
-                delay: i * 28,
+                duration: 190,
+                delay: i * 18,
                 ease: 'Quad.out',
                 onComplete: () => wind.destroy(),
             })
         }
+
+        // A small, soft contact shadow gives the impact a little more depth.
+        const contactShadow = this.add
+            .ellipse(x + inward * 2, y, 7, 25, 0x777d80, 0.16)
+            .setDepth(9)
+        this.tweens.add({
+            targets: contactShadow,
+            alpha: 0,
+            scaleX: 0.55,
+            scaleY: 0.8,
+            duration: 145,
+            ease: 'Quad.out',
+            onComplete: () => contactShadow.destroy(),
+        })
+
+        // Brief, subtle squash and release. The ball returns to its normal 0.32 scale.
+        this.tweens.add({
+            targets: this.ball,
+            scaleX: 0.29,
+            scaleY: 0.35,
+            duration: 55,
+            yoyo: true,
+            ease: 'Quad.out',
+        })
     }
 
     private configureCamera(): void {
