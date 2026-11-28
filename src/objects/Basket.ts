@@ -344,8 +344,6 @@ export default class Basket extends Phaser.GameObjects.Container {
         this.hasBall = true
         this.isAvaliable = true
         this.shootVelocity.set(0, 0)
-        this.dragStartPos = undefined
-        this.dragPos = undefined
 
         this.ball
             .setPosition(this.x, this.y)
