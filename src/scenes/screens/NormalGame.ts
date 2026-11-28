@@ -92,13 +92,13 @@ export default class NormalGame extends Phaser.GameObjects.Container {
         this.baskets[0] = new Basket(
             this.scene,
             this.ball,
-            CANVAS_WIDTH * 0.26,
+            CANVAS_WIDTH * 0.30,
             this.scene.scale.height * 0.73
         )
         this.baskets[1] = new Basket(
             this.scene,
             this.ball,
-            CANVAS_WIDTH * 0.75,
+            CANVAS_WIDTH * 0.70,
             this.scene.scale.height * 0.63
         )
 
@@ -193,11 +193,11 @@ export default class NormalGame extends Phaser.GameObjects.Container {
 
         if (targetBasketIndex === 0) {
             // Right basket
-            this.targetBasket.x = Random.Int(CANVAS_WIDTH * 0.6, CANVAS_WIDTH * 0.8)
+            this.targetBasket.x = Random.Int(CANVAS_WIDTH * 0.64, CANVAS_WIDTH * 0.80)
             this.targetBasket.rotation = Random.Float(-0.5, 0)
         } else {
             // Left basket
-            this.targetBasket.x = Random.Int(CANVAS_WIDTH * 0.2, CANVAS_WIDTH * 0.4)
+            this.targetBasket.x = Random.Int(CANVAS_WIDTH * 0.20, CANVAS_WIDTH * 0.36)
             this.targetBasket.rotation = Random.Float(0, 0.5)
         }
 
