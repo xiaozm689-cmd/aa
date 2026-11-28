@@ -27,9 +27,9 @@ export default class DotLineManager {
             const x = ((pointB.x - pointA.x) / count) * i + pointA.x
             const y = ((pointB.y - pointA.y) / count) * i + pointA.y
 
-            this.normalLineGraphics.fillStyle(0xc9c9c9, 1)
+            this.normalLineGraphics.fillStyle(0xc9c4ba, 0.72)
             this.normalLineGraphics.setDepth(-4)
-            this.normalLineGraphics.fillCircle(x, y, 7)
+            this.normalLineGraphics.fillCircle(x, y, 3.5)
         }
     }
 
@@ -50,10 +50,10 @@ export default class DotLineManager {
             if (x < 0) x = -x
             else if (x > CANVAS_WIDTH) x = CANVAS_WIDTH - (x - CANVAS_WIDTH)
 
-            this.trajectoryLineGraphics.fillStyle(0xf2a63b, alpha)
-            // Keep the aiming guide above every basket, rim, and gameplay object.
+            this.trajectoryLineGraphics.fillStyle(0xf07836, alpha * 0.82)
+            // The guide stays above the hoop and ball, with dots tapering into the distance.
             this.trajectoryLineGraphics.setDepth(10000)
-            this.trajectoryLineGraphics.fillCircle(x, y, FIRST_SIZE / (i + 1) + LAST_SIZE)
+            this.trajectoryLineGraphics.fillCircle(x, y, Math.max(2.2, 6 - i * 0.32))
         }
     }
 
