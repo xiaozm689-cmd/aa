@@ -29,6 +29,7 @@ export default class Basket extends Phaser.GameObjects.Container {
 
     private ball: Ball
     private isAvaliable: boolean
+    private ballWasAboveRim = false
 
     // Texture
     public basketTopSprite: Phaser.GameObjects.Sprite
@@ -63,11 +64,11 @@ export default class Basket extends Phaser.GameObjects.Container {
             .sprite(this.x, this.y, 'basket', 0)
             .setScale(0.4)
             .setOrigin(0.5, 1.5)
-            .setTint(0xef7837)
+            .setTint(0x2878c7)
             .setDepth(-3)
-        this.basketBottomSprite = scene.add.sprite(0, 0, 'basket', 1).setScale(0.4).setTint(0x292824)
+        this.basketBottomSprite = scene.add.sprite(0, 0, 'basket', 1).setScale(0.4).setTint(0x164a7c)
         this.basketEffectSprite = scene.add.sprite(0, 0, 'e3').setScale(0.4).setAlpha(0)
-        this.netSprite = scene.add.sprite(0, 0, 'net').setScale(0.4).setOrigin(0.5, 0).setTint(0xd8d2c8)
+        this.netSprite = scene.add.sprite(0, 0, 'net').setScale(0.4).setOrigin(0.5, 0).setTint(0xf4f4f0)
 
         this.centerCirc = scene.physics.add
             .sprite(0, 15, '')
@@ -162,8 +163,18 @@ export default class Basket extends Phaser.GameObjects.Container {
 
     private registerOverlapEvent(scene: Phaser.Scene): void {
         scene.physics.add.overlap(this.centerCirc, this.ball, () => {
-            if (!this.hasBall && this.isAvaliable) {
+            const body = this.ball.body as Phaser.Physics.Arcade.Body
+            // A score is valid only after the ball has first risen above the rim
+            // and then returns through it while travelling downward.
+            if (
+                !this.hasBall &&
+                this.isAvaliable &&
+                this.ballWasAboveRim &&
+                body.velocity.y > 0 &&
+                this.ball.y >= this.y + 10
+            ) {
                 this.isAvaliable = false
+                this.ballWasAboveRim = false
                 this.hasBall = true
                 this.ball.setBounce(0)
                 this.emitter.emit('onHasBall', this)
@@ -282,7 +293,7 @@ export default class Basket extends Phaser.GameObjects.Container {
     private animateBasketEffect(): void {
         // Expanding orange ring briefly marks the exact moment the ball lands.
         const hitRing = this.scene.add.graphics()
-        hitRing.lineStyle(3, 0xf07836, 0.8)
+        hitRing.lineStyle(3, 0x2878c7, 0.85)
         hitRing.strokeCircle(0, 0, 28)
         hitRing.setPosition(this.x, this.y + 15).setDepth(100)
 
@@ -342,6 +353,7 @@ export default class Basket extends Phaser.GameObjects.Container {
 
     public restoreBall(): void {
         this.hasBall = true
+        this.ballWasAboveRim = false
         this.isAvaliable = true
         this.shootVelocity.set(0, 0)
 
@@ -363,6 +375,9 @@ export default class Basket extends Phaser.GameObjects.Container {
     }
 
     update(): void {
+        if (!this.hasBall && this.ball.y < this.y - 25) {
+            this.ballWasAboveRim = true
+        }
         this.basketTopSprite.rotation = this.rotation
         this.basketTopSprite.x = this.x
         this.basketTopSprite.y = this.y
