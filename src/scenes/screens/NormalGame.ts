@@ -19,7 +19,7 @@ import DotLineManager from '../../manager/DotLineManager'
 import { IScreen } from '../../types/screen'
 import { Random } from '../../utils/Random'
 import ProgressManager from '../../manager/ProgressManager'
-import PopUpManager from '../../manager/PopupManager'
+import PopUpManager from '../../manager/PopUpManager'
 
 export default class NormalGame extends Phaser.GameObjects.Container {
     private ball: Ball
