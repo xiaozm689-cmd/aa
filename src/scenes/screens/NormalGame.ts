@@ -151,6 +151,30 @@ export default class NormalGame extends Phaser.GameObjects.Container {
         PopUpManager.create({ text: `+${score}`, color: 0xd0532a })
         PopUpManager.playTweenQueue(basket.x, basket.y - 50)
 
+        // A short, readable hit callout makes every successful shot feel rewarding.
+        const hitLabel = this.scene.add
+            .text(basket.x, basket.y - 92, 'NICE!', {
+                fontFamily: 'Arial, sans-serif',
+                fontSize: '22px',
+                fontStyle: 'bold',
+                color: '#f07836',
+                stroke: '#fffaf2',
+                strokeThickness: 5,
+            })
+            .setOrigin(0.5)
+            .setDepth(15000)
+            .setScale(0.7)
+
+        this.scene.tweens.add({
+            targets: hitLabel,
+            y: basket.y - 132,
+            alpha: 0,
+            scale: 1.15,
+            duration: 520,
+            ease: 'Back.out',
+            onComplete: () => hitLabel.destroy(),
+        })
+
         ProgressManager.setBounce(0)
     }
 
