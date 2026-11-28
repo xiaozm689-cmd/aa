@@ -59,16 +59,16 @@ export default class GameScene extends Phaser.Scene {
     private createBackground(): void {
         const background = this.add.graphics()
 
-        // Soft four-corner grey gradient gives the playfield a recessed, studio-lit feel.
-        background.fillGradientStyle(0xe7e7e7, 0xd2d2d2, 0xa9a9a9, 0xc4c4c4, 1)
+        // Warm four-corner brown gradient gives the playfield a recessed, studio-lit feel.
+        background.fillGradientStyle(0xd8b58a, 0xc49a6c, 0x805638, 0xa87950, 1)
         background.fillRect(0, 0, CANVAS_WIDTH, this.scale.height)
 
-        // A faint central light panel adds depth without distracting from gameplay.
+        // A faint warm central light panel adds depth without distracting from gameplay.
         background.fillGradientStyle(
-            0xffffff,
-            0xffffff,
-            0xffffff,
-            0xffffff,
+            0xffe5c5,
+            0xffe5c5,
+            0xffe5c5,
+            0xffe5c5,
             0,
             0.13,
             0,
@@ -76,10 +76,10 @@ export default class GameScene extends Phaser.Scene {
         )
         background.fillRect(CANVAS_WIDTH * 0.12, 0, CANVAS_WIDTH * 0.76, this.scale.height)
 
-        // Fine edge highlights and shadows make the background feel slightly dimensional.
+        // Fine warm highlights and dark brown shadows make the background feel dimensional.
         background.lineStyle(3, 0xffffff, 0.16)
         background.lineBetween(8, 0, 8, this.scale.height)
-        background.lineStyle(3, 0x777777, 0.12)
+        background.lineStyle(3, 0x59391f, 0.22)
         background.lineBetween(CANVAS_WIDTH - 8, 0, CANVAS_WIDTH - 8, this.scale.height)
 
         background.setScrollFactor(0).setDepth(-10000)
