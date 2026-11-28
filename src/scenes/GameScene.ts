@@ -142,7 +142,6 @@ export default class GameScene extends Phaser.Scene {
 
         updateScore(ScoreManager.getScore())
         updateCombo(ProgressManager.getCombo())
-        this.add([scoreLabel, scoreText, comboText])
     }
 
     private initializeVariables() {
