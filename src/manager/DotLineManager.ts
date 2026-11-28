@@ -10,7 +10,7 @@ export default class DotLineManager {
     private static trajectoryDrawable: boolean
 
     public static init(scene: Phaser.Scene): void {
-        this.trajectoryLineGraphics = scene.add.graphics()
+        this.trajectoryLineGraphics = scene.add.graphics().setDepth(10000)
         this.normalLineGraphics = scene.add.graphics()
         this.trajectoryDrawable = true
     }
@@ -51,8 +51,8 @@ export default class DotLineManager {
             else if (x > CANVAS_WIDTH) x = CANVAS_WIDTH - (x - CANVAS_WIDTH)
 
             this.trajectoryLineGraphics.fillStyle(0xf2a63b, alpha)
-            // Keep the aiming guide above basket containers and their rim sprites.
-            this.trajectoryLineGraphics.setDepth(2)
+            // Keep the aiming guide above every basket, rim, and gameplay object.
+            this.trajectoryLineGraphics.setDepth(10000)
             this.trajectoryLineGraphics.fillCircle(x, y, FIRST_SIZE / (i + 1) + LAST_SIZE)
         }
     }
