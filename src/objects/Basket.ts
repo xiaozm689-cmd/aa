@@ -29,7 +29,7 @@ export default class Basket extends Phaser.GameObjects.Container {
 
     private ball: Ball
     private isAvaliable: boolean
-    private ballWasAboveRim = false
+    private previousBallY: number
 
     // Texture
     public basketTopSprite: Phaser.GameObjects.Sprite
@@ -51,6 +51,7 @@ export default class Basket extends Phaser.GameObjects.Container {
 
         scene.add.existing(this)
         this.ball = player
+        this.previousBallY = player.y
 
         this.createBasketObjects(scene)
         this.registerOverlapEvent(scene)
@@ -169,12 +170,11 @@ export default class Basket extends Phaser.GameObjects.Container {
             if (
                 !this.hasBall &&
                 this.isAvaliable &&
-                this.ballWasAboveRim &&
-                body.velocity.y > 0 &&
-                this.ball.y >= this.y + 10
+                this.previousBallY < this.y + 15 &&
+                this.ball.y >= this.y + 15 &&
+                body.velocity.y > 0
             ) {
                 this.isAvaliable = false
-                this.ballWasAboveRim = false
                 this.hasBall = true
                 this.ball.setBounce(0)
                 this.emitter.emit('onHasBall', this)
@@ -353,7 +353,6 @@ export default class Basket extends Phaser.GameObjects.Container {
 
     public restoreBall(): void {
         this.hasBall = true
-        this.ballWasAboveRim = false
         this.isAvaliable = true
         this.shootVelocity.set(0, 0)
 
@@ -375,9 +374,7 @@ export default class Basket extends Phaser.GameObjects.Container {
     }
 
     update(): void {
-        if (!this.hasBall && this.ball.y < this.y - 25) {
-            this.ballWasAboveRim = true
-        }
+        this.previousBallY = this.ball.y
         this.basketTopSprite.rotation = this.rotation
         this.basketTopSprite.x = this.x
         this.basketTopSprite.y = this.y
