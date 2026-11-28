@@ -142,8 +142,9 @@ export default class NormalGame extends Phaser.GameObjects.Container {
         ProgressManager.setCombo(ProgressManager.getCombo() + 1)
         ProgressManager.handlePopup()
 
-        const score =
-            Math.min(ProgressManager.getCombo(), 10) * (ProgressManager.getBounce() > 0 ? 2 : 1)
+        const streakBonus = Math.min(Math.max(ProgressManager.getCombo() - 2, 0), 10) * 25
+        const bounceBonus = ProgressManager.getBounce() > 0 ? 50 : 0
+        const score = 100 + streakBonus + bounceBonus
         SoundManager.playNoteSound(Math.min(ProgressManager.getCombo(), 10))
         ScoreManager.updateScore(ScoreManager.getScore() + score)
 
