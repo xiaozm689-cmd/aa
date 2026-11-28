@@ -22,6 +22,8 @@ export default class GameScene extends Phaser.Scene {
     private draggingZone: Phaser.GameObjects.Rectangle
     private walls: Phaser.GameObjects.Rectangle[] = []
     private wallHitAt: number[] = [0, 0]
+    private wallChangeCount = 0
+    private wallChangeText: Phaser.GameObjects.Text
 
     private gameScreen: NormalGame
     private challenge: ChallengeGame
@@ -97,6 +99,18 @@ export default class GameScene extends Phaser.Scene {
                 fontSize: '12px',
                 fontStyle: 'bold',
                 color: '#f07836',
+                letterSpacing: 1,
+            })
+            .setOrigin(0.5, 0)
+            .setScrollFactor(0)
+            .setDepth(20000)
+
+        this.wallChangeText = this.add
+            .text(CANVAS_WIDTH / 2, 108, '改变 +0', {
+                fontFamily: 'Arial, sans-serif',
+                fontSize: '13px',
+                fontStyle: 'bold',
+                color: '#b5afa4',
                 letterSpacing: 1,
             })
             .setOrigin(0.5, 0)
@@ -190,8 +204,25 @@ export default class GameScene extends Phaser.Scene {
 
                 SoundManager.playWallHitSound()
                 const color = SkinManager.getCurrentSkinColors()[0]
+                const impactX = index === 0 ? 4 : CANVAS_WIDTH - 4
+                const impactY = this.ball.y
+                const velocity = this.ball.body
+                    ? this.ball.body.velocity.clone()
+                    : new Phaser.Math.Vector2(index === 0 ? -500 : 500, 0)
 
-                // No particles or rings: a restrained camera nudge gives the wall a soft impact feel.
+                this.createWallShatterEffect(index, impactX, impactY, velocity, color)
+
+                this.wallChangeCount += 1
+                this.wallChangeText
+                    .setText('改变 +' + this.wallChangeCount)
+                    .setColor('#f07836')
+                    .setScale(1.18)
+                this.tweens.add({
+                    targets: this.wallChangeText,
+                    scale: 1,
+                    duration: 180,
+                    ease: 'Back.out',
+                })
 
                 if (this.ball.body) {
                     this.ball.setVelocity(
@@ -203,6 +234,107 @@ export default class GameScene extends Phaser.Scene {
                 this.cameras.main.shake(55, 0.0015)
                 ProgressManager.setBounce(ProgressManager.getBounce() + 1)
             })
+        })
+    }
+
+    private createWallShatterEffect(
+        wallIndex: number,
+        x: number,
+        y: number,
+        velocity: Phaser.Math.Vector2,
+        color: number
+    ): void {
+        const inward = wallIndex === 0 ? 1 : -1
+        const speed = Math.max(velocity.length(), 500)
+        const direction = velocity.clone().normalize()
+
+        // A quick warm flash makes the otherwise invisible collision boundary readable.
+        const wallFlash = this.add
+            .rectangle(x + inward * 5, y, 7, 82, color, 0.78)
+            .setDepth(8)
+        this.tweens.add({
+            targets: wallFlash,
+            scaleY: 1.25,
+            alpha: 0,
+            duration: 230,
+            ease: 'Quad.out',
+            onComplete: () => wallFlash.destroy(),
+        })
+
+        // Fine crack lines radiate from the exact point of impact.
+        const cracks = this.add.graphics().setDepth(9)
+        cracks.lineStyle(2, color, 0.9)
+        for (let i = 0; i < 5; i++) {
+            const side = i % 2 === 0 ? -1 : 1
+            const startY = y + (i - 2) * 4
+            cracks.beginPath()
+            cracks.moveTo(x + inward * 2, startY)
+            cracks.lineTo(x + inward * (10 + i * 2), startY + side * (10 + i * 4))
+            cracks.lineTo(x + inward * (18 + i * 2), startY + side * (18 + i * 5))
+            cracks.strokePath()
+        }
+        this.tweens.add({
+            targets: cracks,
+            alpha: 0,
+            duration: 210,
+            onComplete: () => cracks.destroy(),
+        })
+
+        // Angular wall fragments burst inward, like tiny pieces breaking off the edge.
+        for (let i = 0; i < 10; i++) {
+            const shardColor = i % 3 === 0 ? 0xf07836 : color
+            const shard = this.add
+                .triangle(
+                    x + inward * 5,
+                    y,
+                    -4,
+                    -5,
+                    5,
+                    -1,
+                    -2,
+                    6,
+                    shardColor,
+                    0.95
+                )
+                .setDepth(12)
+                .setRotation(Phaser.Math.FloatBetween(0, Math.PI * 2))
+
+            const vx = inward * Phaser.Math.FloatBetween(65, 190) +
+                Phaser.Math.FloatBetween(-35, 35)
+            const vy = Phaser.Math.FloatBetween(-210, 210)
+            this.tweens.add({
+                targets: shard,
+                x: shard.x + vx * 0.22,
+                y: shard.y + vy * 0.22,
+                rotation: shard.rotation + Phaser.Math.FloatBetween(-3, 3),
+                alpha: 0,
+                scale: Phaser.Math.FloatBetween(0.35, 0.8),
+                duration: Phaser.Math.Between(220, 360),
+                ease: 'Quad.out',
+                onComplete: () => shard.destroy(),
+            })
+        }
+
+        // A short directional streak follows the ball's incoming movement.
+        const trail = this.add.graphics().setDepth(6)
+        const trailLength = Phaser.Math.Clamp(speed * 0.055, 28, 58)
+        const tailX = this.ball.x - direction.x * trailLength
+        const tailY = this.ball.y - direction.y * trailLength
+        trail.lineStyle(12, color, 0.22)
+        trail.beginPath()
+        trail.moveTo(tailX, tailY)
+        trail.lineTo(this.ball.x, this.ball.y)
+        trail.strokePath()
+        trail.lineStyle(4, 0xf07836, 0.42)
+        trail.beginPath()
+        trail.moveTo(tailX + direction.y * 3, tailY - direction.x * 3)
+        trail.lineTo(this.ball.x, this.ball.y)
+        trail.strokePath()
+        this.tweens.add({
+            targets: trail,
+            alpha: 0,
+            duration: 170,
+            onComplete: () => trail.destroy(),
         })
     }
 
