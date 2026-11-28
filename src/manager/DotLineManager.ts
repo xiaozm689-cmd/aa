@@ -51,7 +51,8 @@ export default class DotLineManager {
             else if (x > CANVAS_WIDTH) x = CANVAS_WIDTH - (x - CANVAS_WIDTH)
 
             this.trajectoryLineGraphics.fillStyle(0xf2a63b, alpha)
-            this.trajectoryLineGraphics.setDepth(-2)
+            // Keep the aiming guide above basket containers and their rim sprites.
+            this.trajectoryLineGraphics.setDepth(2)
             this.trajectoryLineGraphics.fillCircle(x, y, FIRST_SIZE / (i + 1) + LAST_SIZE)
         }
     }
