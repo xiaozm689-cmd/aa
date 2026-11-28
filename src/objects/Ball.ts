@@ -37,7 +37,7 @@ export default class Ball extends Phaser.Physics.Arcade.Sprite {
     public shoot(velocity: Phaser.Math.Vector2): void {
         this.setVelocity(velocity.x, velocity.y)
         this.setBounce(0.7)
-        this.setGravityY(2000)
+        this.setGravityY(1850)
         SoundManager.playReleaseSound()
 
         if (ProgressManager.getCombo() > 3) {
