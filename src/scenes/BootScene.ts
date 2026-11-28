@@ -106,7 +106,6 @@ export default class BootScene extends Phaser.Scene {
         this.load.bitmapFont('triomphe', 'assets/fonts/triomphe.png', 'assets/fonts/triomphe.xml')
 
         this.loadAudio()
-        this.loadChallengeLevels()
     }
 
     private loadAudio(): void {
