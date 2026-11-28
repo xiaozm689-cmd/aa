@@ -58,10 +58,26 @@ export default class GameScene extends Phaser.Scene {
     }
 
     private createBackground(): void {
-        // A clean, uninterrupted warm-white playfield. No dots, grain or decorative lines.
+        // Quiet warm-grey gradient: a little depth without adding visual noise.
+        const textureKey = 'minimal-warm-grey-background'
+        let backgroundTexture = this.textures.exists(textureKey)
+            ? this.textures.get(textureKey) as Phaser.Textures.CanvasTexture
+            : this.textures.createCanvas(textureKey, 2, 512)
+
+        const context = backgroundTexture.getContext()
+        const gradient = context.createLinearGradient(0, 0, 0, 512)
+        gradient.addColorStop(0, '#f1f2ee')
+        gradient.addColorStop(0.55, '#eceee9')
+        gradient.addColorStop(1, '#e7e9e4')
+        context.clearRect(0, 0, 2, 512)
+        context.fillStyle = gradient
+        context.fillRect(0, 0, 2, 512)
+        backgroundTexture.refresh()
+
         this.add
-            .rectangle(0, 0, CANVAS_WIDTH, this.scale.height, 0xf5f2ec)
+            .image(0, 0, textureKey)
             .setOrigin(0)
+            .setDisplaySize(CANVAS_WIDTH, this.scale.height)
             .setScrollFactor(0)
             .setDepth(-10000)
     }
