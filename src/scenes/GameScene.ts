@@ -246,105 +246,97 @@ export default class GameScene extends Phaser.Scene {
     ): void {
         const inward = wallIndex === 0 ? 1 : -1
         const speed = Math.max(velocity.length(), 500)
+        const direction = velocity.clone().normalize()
 
-        // A tiny squash-and-stretch sells the basketball's contact with the wall.
+        // Brief ball compression plus a restrained camera tremor.
         const ballScale = this.ball.scaleX
         this.tweens.add({
             targets: this.ball,
-            scaleX: ballScale * 1.13,
-            scaleY: ballScale * 0.88,
-            duration: 65,
+            scaleX: ballScale * 1.1,
+            scaleY: ballScale * 0.91,
+            duration: 55,
             yoyo: true,
             ease: 'Quad.out',
         })
-        const direction = velocity.clone().normalize()
 
-        // A quick warm flash makes the otherwise invisible collision boundary readable.
-        const wallFlash = this.add
-            .rectangle(x + inward * 5, y, 7, 82, color, 0.78)
-            .setDepth(8)
-        this.tweens.add({
-            targets: wallFlash,
-            scaleY: 1.25,
-            alpha: 0,
-            duration: 230,
-            ease: 'Quad.out',
-            onComplete: () => wallFlash.destroy(),
-        })
+        // Translucent expanding half-rings: the visible half reads as air pressure
+        // rippling away from the invisible wall and into the playfield.
+        for (let i = 0; i < 3; i++) {
+            const ripple = this.add
+                .ellipse(x + inward * 2, y, 12, 74 + i * 15)
+                .setStrokeStyle(i === 0 ? 3 : 2, i === 0 ? 0xf07836 : color, 0.58 - i * 0.12)
+                .setFillStyle(0xffffff, 0)
+                .setDepth(11)
+                .setScale(0.2, 0.82 + i * 0.12)
 
-        // Fine crack lines radiate from the exact point of impact.
-        const cracks = this.add.graphics().setDepth(9)
-        cracks.lineStyle(2, color, 0.9)
-        for (let i = 0; i < 5; i++) {
-            const side = i % 2 === 0 ? -1 : 1
-            const startY = y + (i - 2) * 4
-            cracks.beginPath()
-            cracks.moveTo(x + inward * 2, startY)
-            cracks.lineTo(x + inward * (10 + i * 2), startY + side * (10 + i * 4))
-            cracks.lineTo(x + inward * (18 + i * 2), startY + side * (18 + i * 5))
-            cracks.strokePath()
-        }
-        this.tweens.add({
-            targets: cracks,
-            alpha: 0,
-            duration: 210,
-            onComplete: () => cracks.destroy(),
-        })
-
-        // Angular wall fragments burst inward, like tiny pieces breaking off the edge.
-        for (let i = 0; i < 10; i++) {
-            const shardColor = i % 3 === 0 ? 0xf07836 : color
-            const shard = this.add
-                .triangle(
-                    x + inward * 5,
-                    y,
-                    -4,
-                    -5,
-                    5,
-                    -1,
-                    -2,
-                    6,
-                    shardColor,
-                    0.95
-                )
-                .setDepth(12)
-                .setRotation(Phaser.Math.FloatBetween(0, Math.PI * 2))
-
-            const vx = inward * Phaser.Math.FloatBetween(65, 190) +
-                Phaser.Math.FloatBetween(-35, 35)
-            const vy = Phaser.Math.FloatBetween(-210, 210)
             this.tweens.add({
-                targets: shard,
-                x: shard.x + vx * 0.22,
-                y: shard.y + vy * 0.22,
-                rotation: shard.rotation + Phaser.Math.FloatBetween(-3, 3),
+                targets: ripple,
+                x: x + inward * (34 + i * 13),
+                scaleX: 7.5 + i * 1.4,
+                scaleY: 1.18 + i * 0.12,
                 alpha: 0,
-                scale: Phaser.Math.FloatBetween(0.35, 0.8),
-                duration: Phaser.Math.Between(220, 360),
-                ease: 'Quad.out',
-                onComplete: () => shard.destroy(),
+                duration: 300 + i * 55,
+                delay: i * 35,
+                ease: 'Cubic.out',
+                onComplete: () => ripple.destroy(),
             })
         }
 
-        // A short directional streak follows the ball's incoming movement.
+        // Fine air-stream lines bend and stretch inward from the impact point.
+        for (let i = 0; i < 7; i++) {
+            const offsetY = (i - 3) * 8
+            const length = Phaser.Math.Clamp(speed * 0.075, 42, 78) *
+                Phaser.Math.FloatBetween(0.72, 1.18)
+            const stream = this.add.graphics().setDepth(10)
+            stream.lineStyle(i % 3 === 0 ? 3 : 1.5, i % 3 === 0 ? 0xf07836 : color, 0.48)
+            stream.beginPath()
+            stream.moveTo(x + inward * 4, y + offsetY)
+            stream.lineTo(x + inward * length * 0.45, y + offsetY * 0.72 - 4)
+            stream.lineTo(x + inward * length, y + offsetY * 0.45)
+            stream.strokePath()
+
+            this.tweens.add({
+                targets: stream,
+                x: inward * Phaser.Math.Between(12, 28),
+                alpha: 0,
+                duration: Phaser.Math.Between(190, 280),
+                ease: 'Quad.out',
+                onComplete: () => stream.destroy(),
+            })
+        }
+
+        // A soft glow at the wall edge anchors the pressure wave visually.
+        const glow = this.add
+            .ellipse(x + inward * 3, y, 9, 66, 0xf07836, 0.2)
+            .setDepth(9)
+        this.tweens.add({
+            targets: glow,
+            scaleY: 1.5,
+            alpha: 0,
+            duration: 190,
+            ease: 'Quad.out',
+            onComplete: () => glow.destroy(),
+        })
+
+        // Keep a short tail behind the ball to connect the impact to its motion.
+        const trailLength = Phaser.Math.Clamp(speed * 0.045, 24, 46)
         const trail = this.add.graphics().setDepth(6)
-        const trailLength = Phaser.Math.Clamp(speed * 0.055, 28, 58)
         const tailX = this.ball.x - direction.x * trailLength
         const tailY = this.ball.y - direction.y * trailLength
-        trail.lineStyle(12, color, 0.22)
+        trail.lineStyle(10, color, 0.16)
         trail.beginPath()
         trail.moveTo(tailX, tailY)
         trail.lineTo(this.ball.x, this.ball.y)
         trail.strokePath()
-        trail.lineStyle(4, 0xf07836, 0.42)
+        trail.lineStyle(3, 0xf07836, 0.32)
         trail.beginPath()
-        trail.moveTo(tailX + direction.y * 3, tailY - direction.x * 3)
+        trail.moveTo(tailX, tailY)
         trail.lineTo(this.ball.x, this.ball.y)
         trail.strokePath()
         this.tweens.add({
             targets: trail,
             alpha: 0,
-            duration: 170,
+            duration: 150,
             onComplete: () => trail.destroy(),
         })
     }
