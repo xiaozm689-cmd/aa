@@ -21,6 +21,7 @@ export default class GameScene extends Phaser.Scene {
     private camera: Phaser.Cameras.Scene2D.Camera
     private draggingZone: Phaser.GameObjects.Rectangle
     private walls: Phaser.GameObjects.Rectangle[] = []
+    private wallHitAt: number[] = [0, 0]
 
     private gameScreen: NormalGame
     private challenge: ChallengeGame
@@ -58,27 +59,12 @@ export default class GameScene extends Phaser.Scene {
     }
 
     private createBackground(): void {
-        const background = this.add.graphics()
-
-        // Quiet warm-white field with a very subtle center glow.
-        background.fillStyle(0xf4f1ea, 1)
-        background.fillRect(0, 0, CANVAS_WIDTH, this.scale.height)
-        background.fillStyle(0xffffff, 0.42)
-        background.fillRoundedRect(CANVAS_WIDTH * 0.08, 0, CANVAS_WIDTH * 0.84, this.scale.height, 28)
-
-        // Fine dotted texture keeps the flat design from feeling empty.
-        background.fillStyle(0xd9d4c9, 0.34)
-        for (let x = 28; x < CANVAS_WIDTH; x += 34) {
-            for (let y = 110; y < this.scale.height; y += 34) {
-                background.fillCircle(x, y, 1.15)
-            }
-        }
-
-        // A restrained orange baseline anchors the playfield.
-        background.lineStyle(2, 0xf07836, 0.16)
-        background.lineBetween(CANVAS_WIDTH * 0.08, this.scale.height * 0.91, CANVAS_WIDTH * 0.92, this.scale.height * 0.91)
-
-        background.setScrollFactor(0).setDepth(-10000)
+        // A clean, uninterrupted warm-white playfield. No dots, grain or decorative lines.
+        this.add
+            .rectangle(0, 0, CANVAS_WIDTH, this.scale.height, 0xf5f2ec)
+            .setOrigin(0)
+            .setScrollFactor(0)
+            .setDepth(-10000)
     }
 
     private createArcadeHud(): void {
@@ -181,49 +167,64 @@ export default class GameScene extends Phaser.Scene {
     }
 
     private createWalls(): void {
-        const wallHitEffect = this.add.image(0, 0, 'e4').setAlpha(0).setScale(0.5)
-
         const wallPositions = [
             { x: 0, y: this.scale.height * 0.5, origin: { x: 1, y: 0.5 } },
             { x: CANVAS_WIDTH, y: this.scale.height * 0.5, origin: { x: 0, y: 0.5 } },
         ]
+
         this.walls = wallPositions.map((position) =>
             this.add
-                .rectangle(position.x, position.y, 50, this.scale.height * 3, 0xc9c9c9)
+                .rectangle(position.x, position.y, 50, this.scale.height * 3, 0xe9e5dd)
                 .setOrigin(position.origin.x, position.origin.y)
         )
 
-        this.walls.forEach((wall) => {
+        this.walls.forEach((wall, index) => {
             this.physics.add.existing(wall)
             ;(wall.body as Phaser.Physics.Arcade.Body).setImmovable(true).moves = false
             this.physics.add.collider(this.ball, wall, () => {
-                SoundManager.playWallHitSound()
-                wallHitEffect.x = this.ball.x
-                wallHitEffect.y = this.ball.y
+                // Arcade can report contact on consecutive frames; keep one clean impact per touch.
+                const now = this.time.now
+                if (now - this.wallHitAt[index] < 180) return
+                this.wallHitAt[index] = now
 
-                wallHitEffect
-                    .setTint(SkinManager.getCurrentSkinColors()[0])
-                    .setAlpha(0)
-                    .setScale(0.5, 0.1)
-                    .setFlipX(wallHitEffect.x > CANVAS_WIDTH / 2)
+                SoundManager.playWallHitSound()
+                const color = SkinManager.getCurrentSkinColors()[0]
+
+                // A soft expanding ring and a brief center flash make the impact readable,
+                // without filling the playfield with a large or lingering effect.
+                const ring = this.add
+                    .circle(this.ball.x, this.ball.y, 12, 0xffffff, 0)
+                    .setStrokeStyle(3, color, 0.9)
+                    .setDepth(20)
+                const flash = this.add
+                    .circle(this.ball.x, this.ball.y, 5, color, 0.28)
+                    .setDepth(19)
+
+                this.tweens.add({
+                    targets: ring,
+                    scale: 1.9,
+                    alpha: 0,
+                    duration: 240,
+                    ease: 'Quad.out',
+                    onComplete: () => ring.destroy(),
+                })
+                this.tweens.add({
+                    targets: flash,
+                    scale: 2.2,
+                    alpha: 0,
+                    duration: 120,
+                    ease: 'Quad.out',
+                    onComplete: () => flash.destroy(),
+                })
 
                 if (this.ball.body) {
                     this.ball.setVelocity(
-                        this.ball.body.velocity.x * 1.1,
-                        this.ball.body.velocity.y * 1.1
+                        this.ball.body.velocity.x * 1.06,
+                        this.ball.body.velocity.y * 1.06
                     )
                 }
 
-                this.add.tween({
-                    targets: wallHitEffect,
-                    alpha: { value: 1, duration: 100, yoyo: true },
-                    scaleY: { value: 2, duration: 200 },
-                    easing: 'Quad.out',
-                    onComplete: () => {
-                        wallHitEffect.setAlpha(0)
-                    },
-                })
-
+                this.cameras.main.shake(65, 0.0012)
                 ProgressManager.setBounce(ProgressManager.getBounce() + 1)
             })
         })
