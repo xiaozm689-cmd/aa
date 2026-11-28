@@ -246,6 +246,17 @@ export default class GameScene extends Phaser.Scene {
     ): void {
         const inward = wallIndex === 0 ? 1 : -1
         const speed = Math.max(velocity.length(), 500)
+
+        // A tiny squash-and-stretch sells the basketball's contact with the wall.
+        const ballScale = this.ball.scaleX
+        this.tweens.add({
+            targets: this.ball,
+            scaleX: ballScale * 1.13,
+            scaleY: ballScale * 0.88,
+            duration: 65,
+            yoyo: true,
+            ease: 'Quad.out',
+        })
         const direction = velocity.clone().normalize()
 
         // A quick warm flash makes the otherwise invisible collision boundary readable.
