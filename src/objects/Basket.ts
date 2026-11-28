@@ -280,6 +280,21 @@ export default class Basket extends Phaser.GameObjects.Container {
     }
 
     private animateBasketEffect(): void {
+        // Expanding orange ring briefly marks the exact moment the ball lands.
+        const hitRing = this.scene.add.graphics()
+        hitRing.lineStyle(3, 0xf07836, 0.8)
+        hitRing.strokeCircle(0, 0, 28)
+        hitRing.setPosition(this.x, this.y + 15).setDepth(100)
+
+        this.scene.tweens.add({
+            targets: hitRing,
+            scale: 1.85,
+            alpha: 0,
+            duration: 280,
+            ease: 'Quad.out',
+            onComplete: () => hitRing.destroy(),
+        })
+
         this.basketEffectSprite.setAlpha(1).setScale(0.2)
         this.scene.add.tween({
             targets: this,
