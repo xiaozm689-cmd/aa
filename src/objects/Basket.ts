@@ -63,10 +63,11 @@ export default class Basket extends Phaser.GameObjects.Container {
             .sprite(this.x, this.y, 'basket', 0)
             .setScale(0.4)
             .setOrigin(0.5, 1.5)
+            .setTint(0x292824)
             .setDepth(-3)
-        this.basketBottomSprite = scene.add.sprite(0, 0, 'basket', 1).setScale(0.4)
+        this.basketBottomSprite = scene.add.sprite(0, 0, 'basket', 1).setScale(0.4).setTint(0x292824)
         this.basketEffectSprite = scene.add.sprite(0, 0, 'e3').setScale(0.4).setAlpha(0)
-        this.netSprite = scene.add.sprite(0, 0, 'net').setScale(0.4).setOrigin(0.5, 0)
+        this.netSprite = scene.add.sprite(0, 0, 'net').setScale(0.4).setOrigin(0.5, 0).setTint(0xb9b4aa)
 
         this.centerCirc = scene.physics.add
             .sprite(0, 15, '')
