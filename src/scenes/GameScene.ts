@@ -125,14 +125,8 @@ export default class GameScene extends Phaser.Scene {
                 this.wallHitAt[index] = now
 
                 SoundManager.playWallHitSound()
-                const color = SkinManager.getCurrentSkinColors()[0]
-                const impactX = index === 0 ? 4 : CANVAS_WIDTH - 4
-                const impactY = this.ball.y
-                const velocity = this.ball.body
-                    ? this.ball.body.velocity.clone()
-                    : new Phaser.Math.Vector2(index === 0 ? -500 : 500, 0)
-
-                this.createWallShatterEffect(index, impactX, impactY, velocity, color)
+                const impactX = index === 0 ? 3 : CANVAS_WIDTH - 3
+                this.createWallShatterEffect(index, impactX, this.ball.y)
 
                 if (this.ball.body) {
                     this.ball.setVelocity(
@@ -141,107 +135,39 @@ export default class GameScene extends Phaser.Scene {
                     )
                 }
 
-                this.cameras.main.shake(55, 0.0015)
                 ProgressManager.setBounce(ProgressManager.getBounce() + 1)
             })
         })
     }
 
-    private createWallShatterEffect(
-        wallIndex: number,
-        x: number,
-        y: number,
-        velocity: Phaser.Math.Vector2,
-        color: number
-    ): void {
+    private createWallShatterEffect(wallIndex: number, x: number, y: number): void {
         const inward = wallIndex === 0 ? 1 : -1
-        const speed = Math.max(velocity.length(), 500)
-        const direction = velocity.clone().normalize()
 
-        // Brief ball compression plus a restrained camera tremor.
-        const ballScale = this.ball.scaleX
-        this.tweens.add({
-            targets: this.ball,
-            scaleX: ballScale * 1.1,
-            scaleY: ballScale * 0.91,
-            duration: 55,
-            yoyo: true,
-            ease: 'Quad.out',
-        })
-
-        // Stronger grey air-pressure waves: broad, layered and clearly visible,
-        // while staying neutral (no yellow/orange impact flash).
-        for (let i = 0; i < 5; i++) {
-            const radiusX = 30 + i * 10
-            const radiusY = 48 + i * 15
-            const arc = this.add.graphics().setPosition(x + inward * 2, y).setDepth(11)
-            arc.lineStyle(i < 2 ? 4 : 3, i < 2 ? 0x92989b : 0xb0b5b7, 0.72 - i * 0.08)
-            const points: Phaser.Geom.Point[] = []
-            for (let step = 0; step <= 24; step++) {
-                const angle = -Math.PI / 2 + (Math.PI * step) / 24
-                points.push(new Phaser.Geom.Point(
-                    inward * radiusX * Math.cos(angle),
-                    radiusY * Math.sin(angle)
-                ))
+        // Two restrained grey airflow strokes sweep gently away from the wall.
+        for (let i = 0; i < 2; i++) {
+            const offsetY = i === 0 ? -5 : 5
+            const length = i === 0 ? 62 : 48
+            const wind = this.add.graphics().setDepth(10)
+            wind.lineStyle(i === 0 ? 2.4 : 1.8, 0x9da4a6, i === 0 ? 0.48 : 0.32)
+            wind.beginPath()
+            wind.moveTo(x, y + offsetY)
+            for (let step = 1; step <= 8; step++) {
+                const t = step / 8
+                const px = x + inward * length * t
+                const py = y + offsetY + Math.sin(t * Math.PI) * (i === 0 ? -5 : 5)
+                wind.lineTo(px, py)
             }
-            arc.strokePoints(points, false, false)
-            arc.setScale(0.24, 0.72)
+            wind.strokePath()
             this.tweens.add({
-                targets: arc,
-                x: x + inward * (18 + i * 7),
-                scaleX: 1.9 + i * 0.1,
-                scaleY: 1.2,
+                targets: wind,
+                x: inward * 10,
                 alpha: 0,
-                duration: 420 + i * 45,
-                delay: i * 32,
-                ease: 'Cubic.out',
-                onComplete: () => arc.destroy(),
-            })
-        }
-
-        // Fine grey wind streaks sweep inward with the pressure wave.
-        for (let i = 0; i < 9; i++) {
-            const offsetY = (i - 4) * 10
-            const length = Phaser.Math.Clamp(speed * 0.085, 52, 92) *
-                Phaser.Math.FloatBetween(0.8, 1.15)
-            const streak = this.add.graphics().setDepth(10)
-            streak.lineStyle(i % 3 === 0 ? 3 : 2, 0x9da3a5, i % 3 === 0 ? 0.62 : 0.42)
-            streak.beginPath()
-            streak.moveTo(x + inward * 3, y + offsetY)
-            streak.lineTo(x + inward * length * 0.5, y + offsetY * 0.78 - 5)
-            streak.lineTo(x + inward * length, y + offsetY * 0.48)
-            streak.strokePath()
-            this.tweens.add({
-                targets: streak,
-                x: inward * Phaser.Math.Between(20, 36),
-                alpha: 0,
-                duration: Phaser.Math.Between(250, 360),
+                duration: 240,
+                delay: i * 28,
                 ease: 'Quad.out',
-                onComplete: () => streak.destroy(),
+                onComplete: () => wind.destroy(),
             })
         }
-
-        // Keep a short tail behind the ball to connect the impact to its motion.
-        const trailLength = Phaser.Math.Clamp(speed * 0.045, 24, 46)
-        const trail = this.add.graphics().setDepth(6)
-        const tailX = this.ball.x - direction.x * trailLength
-        const tailY = this.ball.y - direction.y * trailLength
-        trail.lineStyle(10, 0x9da3a5, 0.22)
-        trail.beginPath()
-        trail.moveTo(tailX, tailY)
-        trail.lineTo(this.ball.x, this.ball.y)
-        trail.strokePath()
-        trail.lineStyle(3, 0x777f82, 0.42)
-        trail.beginPath()
-        trail.moveTo(tailX, tailY)
-        trail.lineTo(this.ball.x, this.ball.y)
-        trail.strokePath()
-        this.tweens.add({
-            targets: trail,
-            alpha: 0,
-            duration: 150,
-            onComplete: () => trail.destroy(),
-        })
     }
 
     private configureCamera(): void {
