@@ -63,11 +63,11 @@ export default class Basket extends Phaser.GameObjects.Container {
             .sprite(this.x, this.y, 'basket', 0)
             .setScale(0.4)
             .setOrigin(0.5, 1.5)
-            .setTint(0x292824)
+            .setTint(0xef7837)
             .setDepth(-3)
         this.basketBottomSprite = scene.add.sprite(0, 0, 'basket', 1).setScale(0.4).setTint(0x292824)
         this.basketEffectSprite = scene.add.sprite(0, 0, 'e3').setScale(0.4).setAlpha(0)
-        this.netSprite = scene.add.sprite(0, 0, 'net').setScale(0.4).setOrigin(0.5, 0).setTint(0xb9b4aa)
+        this.netSprite = scene.add.sprite(0, 0, 'net').setScale(0.4).setOrigin(0.5, 0).setTint(0xd8d2c8)
 
         this.centerCirc = scene.physics.add
             .sprite(0, 15, '')
@@ -338,6 +338,23 @@ export default class Basket extends Phaser.GameObjects.Container {
             yoyo: true,
             ease: 'Sine.out',
         })
+    }
+
+    public restoreBall(): void {
+        this.hasBall = true
+        this.isAvaliable = true
+        this.shootVelocity.set(0, 0)
+
+        this.ball
+            .setPosition(this.x, this.y)
+            .setVelocity(0, 0)
+            .setRotation(0)
+            .setGravityY(0)
+            .setBounce(0)
+
+        this.rotation = 0
+        this.netSprite.setScale(0.4).setRotation(0)
+        this.otherCirc[0].y = 50
     }
 
     public changeBasketTexture(frame: number): void {
