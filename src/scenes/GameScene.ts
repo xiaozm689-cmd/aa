@@ -176,6 +176,7 @@ export default class GameScene extends Phaser.Scene {
             this.add
                 .rectangle(position.x, position.y, 50, this.scale.height * 3, 0xe9e5dd)
                 .setOrigin(position.origin.x, position.origin.y)
+                .setAlpha(0)
         )
 
         this.walls.forEach((wall, index) => {
