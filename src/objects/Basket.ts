@@ -14,7 +14,7 @@ const CIRC_POSITION = [
     [-45, 25],
 ]
 
-const MAX_SHOOT_SPEED = 1800
+const MAX_SHOOT_SPEED = 1700
 
 export default class Basket extends Phaser.GameObjects.Container {
     private centerCirc: Phaser.Physics.Arcade.Sprite
@@ -241,8 +241,8 @@ export default class Basket extends Phaser.GameObjects.Container {
         this.dragPos = new Phaser.Math.Vector2(pointer.x, pointer.y)
 
         this.shootVelocity = new Phaser.Math.Vector2(
-            (this.dragStartPos.x - this.dragPos.x) * 7,
-            (this.dragStartPos.y - this.dragPos.y) * 7
+            (this.dragStartPos.x - this.dragPos.x) * 6.5,
+            (this.dragStartPos.y - this.dragPos.y) * 6.5
         )
 
         const shootSpeed = Math.min(this.shootVelocity.length(), MAX_SHOOT_SPEED)
