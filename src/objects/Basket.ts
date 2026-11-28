@@ -29,7 +29,6 @@ export default class Basket extends Phaser.GameObjects.Container {
 
     private ball: Ball
     private isAvaliable: boolean
-    private previousBallY: number
 
     // Texture
     public basketTopSprite: Phaser.GameObjects.Sprite
@@ -51,7 +50,6 @@ export default class Basket extends Phaser.GameObjects.Container {
 
         scene.add.existing(this)
         this.ball = player
-        this.previousBallY = player.y
 
         this.createBasketObjects(scene)
         this.registerOverlapEvent(scene)
@@ -65,11 +63,11 @@ export default class Basket extends Phaser.GameObjects.Container {
             .sprite(this.x, this.y, 'basket', 0)
             .setScale(0.4)
             .setOrigin(0.5, 1.5)
-            .setTint(0x2878c7)
+            .setTint(0x292824)
             .setDepth(-3)
-        this.basketBottomSprite = scene.add.sprite(0, 0, 'basket', 1).setScale(0.4).setTint(0x164a7c)
+        this.basketBottomSprite = scene.add.sprite(0, 0, 'basket', 1).setScale(0.4).setTint(0x292824)
         this.basketEffectSprite = scene.add.sprite(0, 0, 'e3').setScale(0.4).setAlpha(0)
-        this.netSprite = scene.add.sprite(0, 0, 'net').setScale(0.4).setOrigin(0.5, 0).setTint(0xf4f4f0)
+        this.netSprite = scene.add.sprite(0, 0, 'net').setScale(0.4).setOrigin(0.5, 0).setTint(0xb9b4aa)
 
         this.centerCirc = scene.physics.add
             .sprite(0, 15, '')
@@ -134,13 +132,13 @@ export default class Basket extends Phaser.GameObjects.Container {
         if (direction !== 'none') {
             switch (direction) {
                 case 'right':
-                    config.x = Phaser.Math.Clamp(this.x + distance, 95, 505)
-                    endPoint.x = config.x
+                    config.x = this.x + distance
+                    endPoint.x = this.x + distance
                     endPoint.y = this.y
                     break
                 case 'left':
-                    config.x = Phaser.Math.Clamp(this.x - distance, 95, 505)
-                    endPoint.x = config.x
+                    config.x = this.x - distance
+                    endPoint.x = this.x - distance
                     endPoint.y = this.y
                     break
                 case 'up':
@@ -164,16 +162,7 @@ export default class Basket extends Phaser.GameObjects.Container {
 
     private registerOverlapEvent(scene: Phaser.Scene): void {
         scene.physics.add.overlap(this.centerCirc, this.ball, () => {
-            const body = this.ball.body as Phaser.Physics.Arcade.Body
-            // A score is valid only after the ball has first risen above the rim
-            // and then returns through it while travelling downward.
-            if (
-                !this.hasBall &&
-                this.isAvaliable &&
-                this.previousBallY < this.y + 15 &&
-                this.ball.y >= this.y + 15 &&
-                body.velocity.y > 0
-            ) {
+            if (!this.hasBall && this.isAvaliable) {
                 this.isAvaliable = false
                 this.hasBall = true
                 this.ball.setBounce(0)
@@ -293,7 +282,7 @@ export default class Basket extends Phaser.GameObjects.Container {
     private animateBasketEffect(): void {
         // Expanding orange ring briefly marks the exact moment the ball lands.
         const hitRing = this.scene.add.graphics()
-        hitRing.lineStyle(3, 0x2878c7, 0.85)
+        hitRing.lineStyle(3, 0xf07836, 0.8)
         hitRing.strokeCircle(0, 0, 28)
         hitRing.setPosition(this.x, this.y + 15).setDepth(100)
 
@@ -351,30 +340,12 @@ export default class Basket extends Phaser.GameObjects.Container {
         })
     }
 
-    public restoreBall(): void {
-        this.hasBall = true
-        this.isAvaliable = true
-        this.shootVelocity.set(0, 0)
-
-        this.ball
-            .setPosition(this.x, this.y)
-            .setVelocity(0, 0)
-            .setRotation(0)
-            .setGravityY(0)
-            .setBounce(0)
-
-        this.rotation = 0
-        this.netSprite.setScale(0.4).setRotation(0)
-        this.otherCirc[0].y = 50
-    }
-
     public changeBasketTexture(frame: number): void {
         this.basketTopSprite.setTexture('basket', frame * 2)
         this.basketBottomSprite.setTexture('basket', frame * 2 + 1)
     }
 
     update(): void {
-        this.previousBallY = this.ball.y
         this.basketTopSprite.rotation = this.rotation
         this.basketTopSprite.x = this.x
         this.basketTopSprite.y = this.y
