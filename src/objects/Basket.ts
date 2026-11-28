@@ -322,11 +322,21 @@ export default class Basket extends Phaser.GameObjects.Container {
             ease: 'Quad.out',
         })
 
+        // Let the net stretch as the ball passes through, then recoil and settle.
         this.scene.add.tween({
             targets: this.netSprite,
-            scaleY: { value: 0.5, duration: 100 },
+            scaleY: { value: 0.62, duration: 115 },
             yoyo: true,
-            ease: 'Quad.out',
+            ease: 'Sine.out',
+        })
+
+        // A tiny side-to-side sway makes the net feel soft rather than rigid.
+        this.scene.add.tween({
+            targets: this.netSprite,
+            rotation: 0.025,
+            duration: 105,
+            yoyo: true,
+            ease: 'Sine.out',
         })
     }
 
