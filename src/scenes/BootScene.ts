@@ -14,25 +14,8 @@ export default class BootScene extends Phaser.Scene {
     }
 
     preload() {
-        const progress = this.add.graphics()
-
-        const progressText = this.add
-            .text(CANVAS_WIDTH * 0.5, this.scale.height * 0.45, '0%', {
-                fontFamily: 'AkzidenzGrotesk',
-                fontSize: '36px',
-                color: '#f2a63b',
-            })
-            .setOrigin()
-
-        this.load.on('progress', (value: number) => {
-            progress.clear()
-            progress.fillStyle(0xf2a63b, 1)
-            progress.fillRect(0, this.scale.height * 0.5, CANVAS_WIDTH * value, 30)
-            progressText.setText(Math.round(value * 100).toString() + '%')
-        })
-
+        // Preload assets silently; skip the standalone percentage/bar loading screen.
         this.load.on('complete', () => {
-            progress.destroy()
             GameManager.updateGameState(GameState.READY, this)
             console.log('Loading complete')
         })
