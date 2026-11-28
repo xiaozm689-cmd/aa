@@ -40,6 +40,7 @@ export default class GameScene extends Phaser.Scene {
     }
 
     create() {
+        this.createBackground()
         this.createBall()
 
         if (GameManager.getCurrentState() === GameState.READY) {
@@ -53,6 +54,35 @@ export default class GameScene extends Phaser.Scene {
         this.createDraggingZone()
         this.createWalls()
         this.configureCamera()
+    }
+
+    private createBackground(): void {
+        const background = this.add.graphics()
+
+        // Soft four-corner grey gradient gives the playfield a recessed, studio-lit feel.
+        background.fillGradientStyle(0xe7e7e7, 0xd2d2d2, 0xa9a9a9, 0xc4c4c4, 1)
+        background.fillRect(0, 0, CANVAS_WIDTH, this.scale.height)
+
+        // A faint central light panel adds depth without distracting from gameplay.
+        background.fillGradientStyle(
+            0xffffff,
+            0xffffff,
+            0xffffff,
+            0xffffff,
+            0,
+            0.13,
+            0,
+            0.13
+        )
+        background.fillRect(CANVAS_WIDTH * 0.12, 0, CANVAS_WIDTH * 0.76, this.scale.height)
+
+        // Fine edge highlights and shadows make the background feel slightly dimensional.
+        background.lineStyle(3, 0xffffff, 0.16)
+        background.lineBetween(8, 0, 8, this.scale.height)
+        background.lineStyle(3, 0x777777, 0.12)
+        background.lineBetween(CANVAS_WIDTH - 8, 0, CANVAS_WIDTH - 8, this.scale.height)
+
+        background.setScrollFactor(0).setDepth(-10000)
     }
 
     private initializeVariables() {
