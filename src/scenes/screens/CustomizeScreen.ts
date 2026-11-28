@@ -93,7 +93,7 @@ export default class CustomizeScreen extends Phaser.GameObjects.Container {
             duration: 500,
             ease: 'Quad.out',
             onUpdate: function (tween: Phaser.Tweens.Tween) {
-                scroll.childOY = tween.getValue()
+                scroll.childOY = tween.getValue() ?? 0
             },
         })
 
