@@ -104,15 +104,15 @@ export default class GameScene extends Phaser.Scene {
 
     private createWalls(): void {
         const wallPositions = [
-            { x: 0, y: this.scale.height * 0.5, origin: { x: 1, y: 0.5 } },
-            { x: CANVAS_WIDTH, y: this.scale.height * 0.5, origin: { x: 0, y: 0.5 } },
+            { x: 0, y: this.scale.height * 0.5, origin: { x: 0, y: 0.5 } },
+            { x: CANVAS_WIDTH - 28, y: this.scale.height * 0.5, origin: { x: 0, y: 0.5 } },
         ]
 
         this.walls = wallPositions.map((position) =>
             this.add
-                .rectangle(position.x, position.y, 50, this.scale.height * 3, 0xe9e5dd)
+                .rectangle(position.x, position.y, 28, this.scale.height * 3, 0xd8d3ca)
                 .setOrigin(position.origin.x, position.origin.y)
-                .setAlpha(0)
+                .setAlpha(0.72)
         )
 
         this.walls.forEach((wall, index) => {
@@ -125,7 +125,7 @@ export default class GameScene extends Phaser.Scene {
                 this.wallHitAt[index] = now
 
                 SoundManager.playWallHitSound()
-                const impactX = index === 0 ? 3 : CANVAS_WIDTH - 3
+                const impactX = index === 0 ? 28 : CANVAS_WIDTH - 28
                 this.createWallShatterEffect(index, impactX, this.ball.y)
 
                 if (this.ball.body) {
