@@ -134,13 +134,13 @@ export default class Basket extends Phaser.GameObjects.Container {
         if (direction !== 'none') {
             switch (direction) {
                 case 'right':
-                    config.x = this.x + distance
-                    endPoint.x = this.x + distance
+                    config.x = Phaser.Math.Clamp(this.x + distance, 95, 505)
+                    endPoint.x = config.x
                     endPoint.y = this.y
                     break
                 case 'left':
-                    config.x = this.x - distance
-                    endPoint.x = this.x - distance
+                    config.x = Phaser.Math.Clamp(this.x - distance, 95, 505)
+                    endPoint.x = config.x
                     endPoint.y = this.y
                     break
                 case 'up':
