@@ -6,7 +6,7 @@ import SoundManager from '../manager/SoundManager'
 import { IBall } from '../types/ball'
 import { Color } from '../utils/Color'
 
-const ROTATE_SPEED = 0.00003
+const ROTATE_SPEED = 0.000008
 
 export default class Ball extends Phaser.Physics.Arcade.Sprite {
     private smokeParticle: Phaser.GameObjects.Particles.ParticleEmitter
