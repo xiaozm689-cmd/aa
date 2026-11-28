@@ -1,5 +1,4 @@
 import Phaser from 'phaser'
-import { CANVAS_WIDTH } from '../constant/CanvasSize'
 import { CHALLENGES, CHALLENGES_CONFIG } from '../constant/Challenges'
 import GameManager from '../manager/GameManager'
 import { GameState } from '../GameState'
