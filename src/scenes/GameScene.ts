@@ -191,32 +191,7 @@ export default class GameScene extends Phaser.Scene {
                 SoundManager.playWallHitSound()
                 const color = SkinManager.getCurrentSkinColors()[0]
 
-                // A soft expanding ring and a brief center flash make the impact readable,
-                // without filling the playfield with a large or lingering effect.
-                const ring = this.add
-                    .circle(this.ball.x, this.ball.y, 12, 0xffffff, 0)
-                    .setStrokeStyle(3, color, 0.9)
-                    .setDepth(20)
-                const flash = this.add
-                    .circle(this.ball.x, this.ball.y, 5, color, 0.28)
-                    .setDepth(19)
-
-                this.tweens.add({
-                    targets: ring,
-                    scale: 1.9,
-                    alpha: 0,
-                    duration: 240,
-                    ease: 'Quad.out',
-                    onComplete: () => ring.destroy(),
-                })
-                this.tweens.add({
-                    targets: flash,
-                    scale: 2.2,
-                    alpha: 0,
-                    duration: 120,
-                    ease: 'Quad.out',
-                    onComplete: () => flash.destroy(),
-                })
+                // No particles or rings: a restrained camera nudge gives the wall a soft impact feel.
 
                 if (this.ball.body) {
                     this.ball.setVelocity(
@@ -225,7 +200,7 @@ export default class GameScene extends Phaser.Scene {
                     )
                 }
 
-                this.cameras.main.shake(65, 0.0012)
+                this.cameras.main.shake(55, 0.0015)
                 ProgressManager.setBounce(ProgressManager.getBounce() + 1)
             })
         })
