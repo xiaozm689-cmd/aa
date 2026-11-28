@@ -143,27 +143,36 @@ export default class GameScene extends Phaser.Scene {
     private createWallShatterEffect(wallIndex: number, x: number, y: number): void {
         const inward = wallIndex === 0 ? 1 : -1
 
-        // Two short grey air streams curl around the ball's upper and lower edge.
-        for (let i = 0; i < 2; i++) {
-            const direction = i === 0 ? -1 : 1
+        // Four soft grey curved air strokes: two sweep above the ball and two below it.
+        // They bend away from the narrow ball-wall gap, following the ball's contour.
+        const airflowPaths = [
+            { points: [[2, -4], [7, -17], [14, -34], [18, -49]], alpha: 0.38, width: 2.1 },
+            { points: [[1, -8], [5, -22], [11, -39], [14, -53]], alpha: 0.25, width: 1.5 },
+            { points: [[2, 4], [7, 17], [14, 34], [18, 49]], alpha: 0.38, width: 2.1 },
+            { points: [[1, 8], [5, 22], [11, 39], [14, 53]], alpha: 0.25, width: 1.5 },
+        ]
+
+        airflowPaths.forEach((path, index) => {
             const wind = this.add.graphics().setDepth(10)
-            wind.lineStyle(2, 0x92999b, 0.42)
+            wind.lineStyle(path.width, 0x92999b, path.alpha)
             wind.beginPath()
-            wind.moveTo(x + inward * 2, y + direction * 1)
-            wind.lineTo(x + inward * 7, y + direction * 5)
-            wind.lineTo(x + inward * 13, y + direction * 12)
-            wind.lineTo(x + inward * 17, y + direction * 19)
+            path.points.forEach(([offsetX, offsetY], pointIndex) => {
+                const px = x + inward * offsetX
+                const py = y + offsetY
+                if (pointIndex === 0) wind.moveTo(px, py)
+                else wind.lineTo(px, py)
+            })
             wind.strokePath()
 
             this.tweens.add({
                 targets: wind,
                 alpha: 0,
-                duration: 190,
-                delay: i * 18,
+                duration: 210,
+                delay: index % 2 === 0 ? 0 : 16,
                 ease: 'Quad.out',
                 onComplete: () => wind.destroy(),
             })
-        }
+        })
 
         // A small, soft contact shadow gives the impact a little more depth.
         const contactShadow = this.add
