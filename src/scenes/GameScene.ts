@@ -4,7 +4,7 @@ import Ball from '../objects/Ball'
 import SkinManager from '../manager/SkinManager'
 import { CANVAS_WIDTH } from '../constant/CanvasSize'
 
-import PopUpManager from '../manager/PopupManager'
+import PopUpManager from '../manager/PopUpManager'
 import { GameState } from '../GameState'
 import GameManager from '../manager/GameManager'
 import PlayerDataManager from '../manager/PlayerDataManager'
