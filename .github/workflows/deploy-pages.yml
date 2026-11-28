@@ -30,8 +30,8 @@ jobs:
         run: npm run build
       - name: Add standalone ink basketball game
         run: |
-          mkdir -p dist/ink-hoops
-          cp standalone/ink-hoops/index.html dist/ink-hoops/index.html
+          mkdir -p dist/ab
+          cp ab/index.html dist/ab/index.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site
