@@ -64,6 +64,9 @@ export default class GameScene extends Phaser.Scene {
             ? this.textures.get(textureKey) as Phaser.Textures.CanvasTexture
             : this.textures.createCanvas(textureKey, 2, 512)
 
+        // Phaser may return null if the canvas texture cannot be created.
+        if (!backgroundTexture) return
+
         const context = backgroundTexture.getContext()
         const gradient = context.createLinearGradient(0, 0, 0, 512)
         gradient.addColorStop(0, '#f1f2ee')
