@@ -13,8 +13,31 @@ export default class BootScene extends Phaser.Scene {
     }
 
     preload() {
-        // Preload assets silently; skip the standalone percentage/bar loading screen.
+        // Keep the loading screen visible, while allowing more assets to download in parallel.
+        this.load.maxParallelDownloads = 8
+        const centerX = this.scale.width / 2
+        const centerY = this.scale.height / 2
+        const title = this.add.text(centerX, centerY - 28, 'LOADING', {
+            fontFamily: 'Arial, sans-serif', fontSize: '16px', color: '#777d80',
+            letterSpacing: 3,
+        }).setOrigin(0.5).setDepth(10000)
+        const track = this.add.rectangle(centerX, centerY + 12, 180, 3, 0xdedbd5)
+            .setOrigin(0.5).setDepth(10000)
+        const fill = this.add.rectangle(centerX - 90, centerY + 12, 0, 3, 0x8f9699)
+            .setOrigin(0, 0.5).setDepth(10001)
+        const percent = this.add.text(centerX, centerY + 32, '0%', {
+            fontFamily: 'Arial, sans-serif', fontSize: '12px', color: '#92989a',
+        }).setOrigin(0.5).setDepth(10000)
+
+        this.load.on('progress', (value: number) => {
+            fill.width = 180 * value
+            percent.setText(Math.round(value * 100) + '%')
+        })
         this.load.on('complete', () => {
+            title.destroy()
+            track.destroy()
+            fill.destroy()
+            percent.destroy()
             GameManager.updateGameState(GameState.READY, this)
             console.log('Loading complete')
         })
