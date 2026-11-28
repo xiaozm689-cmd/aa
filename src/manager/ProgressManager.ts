@@ -1,4 +1,4 @@
-import PopUpManager from './PopupManager'
+import PopUpManager from './PopUpManager'
 import SoundManager from './SoundManager'
 
 export default class ProgressManager {
