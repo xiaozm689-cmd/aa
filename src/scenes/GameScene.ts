@@ -41,6 +41,7 @@ export default class GameScene extends Phaser.Scene {
 
     create() {
         this.createBackground()
+        this.createArcadeHud()
         this.createBall()
 
         if (GameManager.getCurrentState() === GameState.READY) {
@@ -59,30 +60,89 @@ export default class GameScene extends Phaser.Scene {
     private createBackground(): void {
         const background = this.add.graphics()
 
-        // Warm four-corner brown gradient gives the playfield a recessed, studio-lit feel.
-        background.fillGradientStyle(0xd8b58a, 0xc49a6c, 0x805638, 0xa87950, 1)
+        // Quiet warm-white field with a very subtle center glow.
+        background.fillStyle(0xf4f1ea, 1)
         background.fillRect(0, 0, CANVAS_WIDTH, this.scale.height)
+        background.fillStyle(0xffffff, 0.42)
+        background.fillRoundedRect(CANVAS_WIDTH * 0.08, 0, CANVAS_WIDTH * 0.84, this.scale.height, 28)
 
-        // A faint warm central light panel adds depth without distracting from gameplay.
-        background.fillGradientStyle(
-            0xffe5c5,
-            0xffe5c5,
-            0xffe5c5,
-            0xffe5c5,
-            0,
-            0.13,
-            0,
-            0.13
-        )
-        background.fillRect(CANVAS_WIDTH * 0.12, 0, CANVAS_WIDTH * 0.76, this.scale.height)
+        // Fine dotted texture keeps the flat design from feeling empty.
+        background.fillStyle(0xd9d4c9, 0.34)
+        for (let x = 28; x < CANVAS_WIDTH; x += 34) {
+            for (let y = 110; y < this.scale.height; y += 34) {
+                background.fillCircle(x, y, 1.15)
+            }
+        }
 
-        // Fine warm highlights and dark brown shadows make the background feel dimensional.
-        background.lineStyle(3, 0xffffff, 0.16)
-        background.lineBetween(8, 0, 8, this.scale.height)
-        background.lineStyle(3, 0x59391f, 0.22)
-        background.lineBetween(CANVAS_WIDTH - 8, 0, CANVAS_WIDTH - 8, this.scale.height)
+        // A restrained orange baseline anchors the playfield.
+        background.lineStyle(2, 0xf07836, 0.16)
+        background.lineBetween(CANVAS_WIDTH * 0.08, this.scale.height * 0.91, CANVAS_WIDTH * 0.92, this.scale.height * 0.91)
 
         background.setScrollFactor(0).setDepth(-10000)
+    }
+
+    private createArcadeHud(): void {
+        const scoreLabel = this.add
+            .text(CANVAS_WIDTH / 2, 24, 'SCORE', {
+                fontFamily: 'Arial, sans-serif',
+                fontSize: '11px',
+                fontStyle: 'bold',
+                color: '#99958c',
+                letterSpacing: 3,
+            })
+            .setOrigin(0.5, 0)
+            .setScrollFactor(0)
+            .setDepth(20000)
+
+        const scoreText = this.add
+            .text(CANVAS_WIDTH / 2, 40, '0', {
+                fontFamily: 'Arial, sans-serif',
+                fontSize: '34px',
+                fontStyle: 'bold',
+                color: '#262522',
+            })
+            .setOrigin(0.5, 0)
+            .setScrollFactor(0)
+            .setDepth(20000)
+
+        const comboText = this.add
+            .text(CANVAS_WIDTH / 2, 82, 'STREAK  0×', {
+                fontFamily: 'Arial, sans-serif',
+                fontSize: '12px',
+                fontStyle: 'bold',
+                color: '#f07836',
+                letterSpacing: 1,
+            })
+            .setOrigin(0.5, 0)
+            .setScrollFactor(0)
+            .setDepth(20000)
+
+        const updateScore = (score: number) => {
+            scoreText.setText(score.toString())
+            this.tweens.add({
+                targets: scoreText,
+                scale: 1.12,
+                duration: 90,
+                yoyo: true,
+                ease: 'Quad.out',
+            })
+        }
+        const updateCombo = (combo: number) => {
+            comboText.setText(combo > 1 ? 'STREAK  ' + (combo - 1) + '×' : 'STREAK  0×')
+            comboText.setScale(combo >= 4 ? 1.16 : 1)
+            comboText.setColor(combo >= 4 ? '#e85f2a' : '#f07836')
+        }
+
+        ScoreManager.emitter.on('score-updated', updateScore)
+        ProgressManager.emitter.on('combo-changed', updateCombo)
+        this.events.once('shutdown', () => {
+            ScoreManager.emitter.off('score-updated', updateScore)
+            ProgressManager.emitter.off('combo-changed', updateCombo)
+        })
+
+        updateScore(ScoreManager.getScore())
+        updateCombo(ProgressManager.getCombo())
+        this.add([scoreLabel, scoreText, comboText])
     }
 
     private initializeVariables() {
